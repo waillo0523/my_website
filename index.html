@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#173f35" />
+  <title>말씀 속 보물찾기 — Christmas Word Puzzle</title>
+
+  <style>
+    :root {
+      --green: #173f35;
+      --green-light: #28594b;
+      --wine: #873b41;
+      --gold: #c49a49;
+      --cream: #faf6ed;
+      --ink: #263d34;
+      --muted: #77796f;
+      --line: #e8e0d0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--green);
+      color: var(--ink);
+      font-family:
+        "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 5px;
+    }
+
+    button:disabled {
+      cursor: default;
+    }
+
+    /* 배경 장식 */
+    .snow {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .snow span {
+      position: absolute;
+      top: -30px;
+      color: white;
+      opacity: 0.25;
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      from {
+        transform: translateY(-30px) rotate(0deg);
+      }
+
+      to {
+        transform: translateY(110vh) rotate(180deg);
+      }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(100% - 32px, 640px);
+      margin: 0 auto;
+      padding: 36px 0 28px;
+    }
+
+    .brand {
+      margin-bottom: 26px;
+      text-align: center;
+      color: var(--cream);
+    }
+
+    .brand-star {
+      color: #e3bd72;
+      font-size: 34px;
+      text-shadow: 0 0 24px #f5d38b55;
+    }
+
+    .eyebrow {
+      margin: 10px 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+    }
+
+    .brand h1 {
+      margin: 8px 0 10px;
+      font-family: Georgia, "Batang", serif;
+      font-size: clamp(28px, 7vw, 38px);
+      letter-spacing: -0.04em;
+    }
+
+    .brand-description {
+      margin: 0;
+      color: #d9e3d6;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .card {
+      position: relative;
+      padding: 28px;
+      border: 1px solid #ffffff40;
+      border-radius: 24px;
+      background: var(--cream);
+      box-shadow: 0 24px 70px #071f2440;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 28px;
+      right: 28px;
+      height: 3px;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--gold),
+        transparent
+      );
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-family: Georgia, "Batang", serif;
+      font-size: 25px;
+    }
+
+    .subtext {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    /* 난이도 선택 */
+    .level-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .level-button {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fffdf8;
+      color: var(--ink);
+      text-align: left;
+      transition:
+        transform 0.2s,
+        border-color 0.2s,
+        background 0.2s;
+    }
+
+    .level-button:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      background: #fffaf0;
+    }
+
+    .level-icon {
+      display: grid;
+      flex: 0 0 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 14px;
+      background: #eee9dc;
+      font-size: 25px;
+    }
+
+    .level-text {
+      flex: 1;
+    }
+
+    .level-text strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 17px;
+    }
+
+    .level-text small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .level-arrow {
+      color: var(--gold);
+      font-size: 24px;
+    }
+
+    .verse {
+      margin: 25px 0 0;
+      padding-top: 21px;
+      border-top: 1px solid var(--line);
+      color: #6c7464;
+      text-align: center;
+      font-family: Georgia, "Batang", serif;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    .verse cite {
+      display: block;
+      margin-top: 5px;
+      color: #9a8a68;
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-style: normal;
+    }
+
+    /* 게임 상단 */
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .level-badge {
+      display: inline-block;
+      margin-bottom: 9px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: #e7eee5;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .game-title {
+      margin: 0;
+      font-family: Georgia, "Batang", serif;
+      font-size: 24px;
+    }
+
+    .counter {
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fffdf8;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .counter strong {
+      color: var(--wine);
+      font-size: 21px;
+    }
+
+    .progress-track {
+      height: 6px;
+      margin-top: 20px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #e8e3d8;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green-light), var(--gold));
+      transition: width 0.35s;
+    }
+
+    .instructions {
+      margin: 15px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    /* 퍼즐 */
+    .board-frame {
+      padding: 8px;
+      border: 1px solid #cfbb8b;
+      border-radius: 16px;
+      background: #f0e7d6;
+      box-shadow: inset 0 0 0 3px #fffaf0;
+    }
+
+    .board {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 9px;
+      background: white;
+    }
+
+    .puzzle-image {
+      position: absolute;
+      z-index: 0;
+      max-width: none;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .letter-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair;
+    }
+
+    .cell {
+      display: grid;
+      place-items: center;
+      border: 1px solid #e9e6df;
+      background: #fffefb;
+      color: #263d34;
+      font-size: var(--letter-size, 28px);
+      font-weight: 800;
+    }
+
+    .board.image-mode .cell {
+      color: transparent;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .highlight-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .highlight-layer line {
+      stroke-width: 0.68;
+      stroke-linecap: round;
+      opacity: 0.43;
+    }
+
+    .highlight-layer .preview {
+      opacity: 0.48;
+    }
+
+    /* 단어 목록 */
+    .words-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 24px;
+    }
+
+    .words-heading h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .words-heading span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .word-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 13px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .word-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fffdf8;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .word-check {
+      display: grid;
+      width: 17px;
+      height: 17px;
+      place-items: center;
+      border: 1px solid #d3cab8;
+      border-radius: 50%;
+      font-size: 11px;
+    }
+
+    .word-item.found {
+      border-color: #c5d8c5;
+      background: #e8f0e5;
+      color: #557452;
+    }
+
+    .word-item.found .word-name {
+      text-decoration: line-through;
+    }
+
+    .word-item.found .word-check {
+      border-color: var(--green-light);
+      background: var(--green-light);
+      color: white;
+    }
+
+    .status {
+      min-height: 42px;
+      margin: 16px 0 0;
+      color: var(--wine);
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .game-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .button {
+      flex: 1;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: transparent;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .button-primary {
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    .image-settings {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .image-settings summary {
+      cursor: pointer;
+    }
+
+    .image-settings input {
+      width: 100%;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .footer {
+      margin-top: 23px;
+      color: #c1d0bd;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    /* 완료 화면 */
+    dialog {
+      width: min(100% - 40px, 390px);
+      padding: 32px 25px;
+      border: 1px solid var(--gold);
+      border-radius: 22px;
+      background: var(--cream);
+      color: var(--ink);
+      text-align: center;
+      box-shadow: 0 25px 100px #0005;
+    }
+
+    dialog::backdrop {
+      background: #09271fd1;
+      backdrop-filter: blur(5px);
+    }
+
+    .complete-star {
+      font-size: 52px;
+    }
+
+    dialog h2 {
+      font-family: Georgia, "Batang", serif;
+      font-size: 27px;
+    }
+
+    dialog p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 420px) {
+      .app {
+        width: calc(100% - 24px);
+        padding-top: 25px;
+      }
+
+      .card {
+        padding: 21px 17px;
+      }
+
+      .brand {
+        margin-bottom: 21px;
+      }
+
+      .level-button {
+        padding: 15px;
+      }
+
+      .word-item {
+        padding: 8px 9px;
+        font-size: 13px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="snow" class="snow" aria-hidden="true"></div>
+
+  <main class="app">
+    <header class="brand">
+      <div class="brand-star" aria-hidden="true">✦</div>
+      <p class="eyebrow">CHRISTMAS · BIBLE WORD PUZZLE</p>
+      <h1>말씀 속 보물찾기</h1>
+      <p class="brand-description">
+        단어들 사이에 숨어 있는 말씀의 단어들을 찾아보세요.
+      </p>
+    </header>
+
+    <!-- 난이도 선택 -->
+    <section id="select-screen" class="card">
+      <h2 class="section-title">어떤 난이도를 도전하실건가요?</h2>
+      <p class="subtext">
+        작은 단어 하나에서 시작하는<br />
+        따뜻한 크리스마스 말씀 여행
+      </p>
+
+      <div class="level-list">
+        <button class="level-button" data-level="easy">
+          <span class="level-icon" aria-hidden="true">🕯️</span>
+          <span class="level-text">
+            <strong>유치부</strong>
+            <small>빛이 있으라 · 4 × 4 · 단어 3개</small>
+          </span>
+          <span class="level-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button class="level-button" data-level="normal">
+          <span class="level-icon" aria-hidden="true">🌲</span>
+          <span class="level-text">
+            <strong>유초등부</strong>
+            <small>생기야 불어와라 · 6 × 6 · 단어 7개</small>
+          </span>
+          <span class="level-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button class="level-button" data-level="hard">
+          <span class="level-icon" aria-hidden="true">⭐</span>
+          <span class="level-text">
+            <strong>중고등부</strong>
+            <small>진리로 자유하리라 · 10 × 10 · 단어 7개</small>
+          </span>
+          <span class="level-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      <blockquote class="verse">
+        “사무엘이 기름 뿔병을 가져다가 그의 형제 중에서 그에게 부었더니 이 날 이후로 다윗이 여호와의 영에 크게 감동되니라 사무엘이 떠나서 라마로 가니라”
+        <cite>사무엘상 16:13</cite>
+      </blockquote>
+    </section>
+
+    <!-- 퍼즐 -->
+    <section id="game-screen" class="card" hidden>
+      <div class="game-header">
+        <div>
+          <span id="level-badge" class="level-badge"></span>
+          <h2 id="game-title" class="game-title"></h2>
+        </div>
+
+        <div id="counter" class="counter"></div>
+      </div>
+
+      <div
+        id="progress-track"
+        class="progress-track"
+        role="progressbar"
+        aria-label="찾은 단어"
+        aria-valuemin="0"
+        aria-valuenow="0"
+      >
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <p id="instructions" class="instructions">
+        첫 글자에서 마지막 글자까지 쭉 드래그해 주세요.<br />
+        가로 · 세로 · 대각선 · 거꾸로도 찾을 수 있어요.
+      </p>
+
+      <div class="board-frame">
+        <div id="board" class="board">
+          <img
+            id="puzzle-image"
+            class="puzzle-image"
+            alt=""
+            draggable="false"
+            hidden
+          />
+
+          <div
+            id="letter-grid"
+            class="letter-grid"
+            aria-label="단어 찾기 글자판"
+            aria-describedby="instructions"
+          ></div>
+
+          <svg
+            id="highlight-layer"
+            class="highlight-layer"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          ></svg>
+        </div>
+      </div>
+
+      <div class="words-heading">
+        <h3>찾아야 할 단어</h3>
+        <span>찾으면 체크돼요</span>
+      </div>
+
+      <ul id="word-list" class="word-list"></ul>
+
+      <p
+        id="status"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></p>
+
+      <div class="game-actions">
+        <button id="back-button" class="button">← 난이도 선택</button>
+        <button id="restart-button" class="button button-primary">
+          다시 도전
+        </button>
+      </div>
+
+      <details class="image-settings">
+        <summary>퍼즐 이미지 설정</summary>
+        <p>
+          이미지가 자동으로 표시되지 않으면 해당 난이도의 원본 이미지를
+          선택해 주세요. 이미지는 서버로 전송되지 않습니다.
+        </p>
+        <input
+          id="image-upload"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          aria-label="현재 난이도의 퍼즐 이미지 선택"
+        />
+        <p id="image-note"></p>
+      </details>
+    </section>
+
+    <footer class="footer">
+      ✦ &nbsp; 평화와 기쁨이 가득한 크리스마스 &nbsp; ✦
+    </footer>
+  </main>
+
+  <!-- 완료 모달 -->
+  <dialog id="complete-dialog" aria-labelledby="complete-title">
+    <div class="complete-star" aria-hidden="true">🌟</div>
+    <p class="eyebrow">A LITTLE CHRISTMAS MIRACLE</p>
+    <h2 id="complete-title">모든 단어들을 찾았어요!</h2>
+    <p>
+      말씀의 단어들을 하나하나 발견했네요.<br />
+      오늘도 마음에 따뜻한 빛이 가득하길 바라요.
+    </p>
+
+    <div class="dialog-actions">
+      <button id="view-result-button" class="button">
+        결과 보기
+      </button>
+      <button id="next-button" class="button button-primary">
+        다른 난이도
+      </button>
+    </div>
+  </dialog>
+
+  <script>
+    // =================================================
+    // 1. 난이도별 데이터
+    //
+    // crop:
+    // 원본 이미지에서 글자판이 차지하는 비율입니다.
+    // 이미지에 여백을 추가하거나 잘라냈다면 수정해야 합니다.
+    // =================================================
+
+    const puzzles = {
+      easy: {
+        label: "유치부",
+        title: "빛이 있으라",
+        image: "./images/easy.png",
+        crop: {
+          x: 43 / 352,
+          y: 139 / 512,
+          w: 265 / 352,
+          h: 266 / 512,
+        },
+        grid: [
+          ["한", "나", "후", "라"],
+          ["사", "가", "피", "이"],
+          ["람", "기", "지", "다"],
+          ["수", "도", "나", "윗"],
+        ],
+        words: ["한나", "다윗", "기도"],
+      },
+
+      normal: {
+        label: "유초등부",
+        title: "생기야 불어와라",
+        image: "./images/normal.png",
+        crop: {
+          x: 44 / 384,
+          y: 155 / 512,
+          w: 312 / 384,
+          h: 289 / 512,
+        },
+        grid: [
+          ["사", "성", "기", "도", "망", "대"],
+          ["전", "무", "혜", "평", "은", "화"],
+          ["믿", "음", "엘", "사", "랑", "실"],
+          ["미", "스", "바", "리", "망", "로"],
+          ["천", "름", "지", "송", "찬", "존"],
+          ["기", "양", "온", "구", "원", "속"],
+        ],
+        words: [
+          "사무엘",
+          "실로",
+          "미스바",
+          "엘리",
+          "기도망대",
+          "기름",
+          "구원",
+        ],
+      },
+
+      hard: {
+        label: "중고등부",
+        title: "진리로 자유하리라",
+        image: "./images/hard.png",
+        crop: {
+          x: 43 / 358,
+          y: 145 / 512,
+          w: 274 / 358,
+          h: 273 / 512,
+        },
+        grid: [
+          ["벼", "도", "저", "아", "망", "대", "망", "일", "토", "금"],
+          ["초", "하", "현", "자", "머", "자", "시", "토", "데", "소"],
+          ["코", "서", "벼", "사", "마", "어", "도", "오", "사", "저"],
+          ["최", "서", "토", "포", "구", "원", "의", "길", "하", "오"],
+          ["도", "고", "보", "더", "라", "오", "가", "바", "터", "포"],
+          ["가", "김", "로", "어", "셀", "너", "마", "라", "니", "홉"],
+          ["최", "지", "현", "서", "거", "에", "너", "언", "차", "소"],
+          ["고", "운", "파", "조", "모", "로", "벤", "사", "약", "버"],
+          ["어", "소", "하", "코", "오", "머", "아", "에", "오", "궤"],
+          ["답", "나", "비", "아", "오", "초", "머", "고", "바", "코"],
+        ],
+        // 이미지에서 위치를 확인한 정답 7개입니다.
+        // 판독이 필요한 나머지 단어는 확인 후 추가합니다.
+        words: [
+          "에벤에셀",
+          "라마",
+          "홉니",
+          "최지현",
+          "언약궤",
+          "아비나답",
+	  "김지운",
+          "구원의길",
+	  "금토일망대",
+	  "최서현",
+        ],
+      },
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+
+    const board = $("#board");
+    const gridElement = $("#letter-grid");
+    const svg = $("#highlight-layer");
+    const imageElement = $("#puzzle-image");
+    const completeDialog = $("#complete-dialog");
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    const highlightColors = [
+      "#f3cc55",
+      "#7ebf91",
+      "#df8b9b",
+      "#80b9d6",
+      "#b39bd5",
+      "#e5aa6d",
+      "#97bd6a",
+    ];
+
+    // 업로드한 이미지의 Object URL을 난이도별로 보관합니다.
+    const uploadedImages = {};
+
+    let currentLevel = null;
+    let currentPuzzle = null;
+
+    let foundWords = new Set();
+    let confirmedLines = [];
+
+    let pointerId = null;
+    let startCell = null;
+    let selectedCells = [];
+
+    // 이전 난이도의 이미지 로딩 결과가
+    // 현재 난이도에 적용되지 않도록 구분합니다.
+    let imageLoadVersion = 0;
+
+    // =================================================
+    // 2. 배경 눈
+    // =================================================
+
+    function createSnow() {
+      const fragment = document.createDocumentFragment();
+
+      for (let i = 0; i < 18; i++) {
+        const snowflake = document.createElement("span");
+
+        snowflake.textContent = i % 4 === 0 ? "✦" : "•";
+        snowflake.style.left = `${Math.random() * 100}%`;
+        snowflake.style.fontSize = `${8 + Math.random() * 10}px`;
+        snowflake.style.animationDuration =
+          `${13 + Math.random() * 15}s`;
+        snowflake.style.animationDelay = `${-Math.random() * 25}s`;
+
+        fragment.appendChild(snowflake);
+      }
+
+      $("#snow").appendChild(fragment);
+    }
+
+    // =================================================
+    // 3. 화면 이동 및 게임 초기화
+    // =================================================
+
+    function startGame(level) {
+      cancelSelection();
+
+      if (completeDialog.open) {
+        completeDialog.close();
+      }
+
+      currentLevel = level;
+      currentPuzzle = puzzles[level];
+
+      foundWords = new Set();
+      confirmedLines = [];
+
+      $("#select-screen").hidden = true;
+      $("#game-screen").hidden = false;
+
+      $("#level-badge").textContent = `${currentPuzzle.label} 난이도`;
+      $("#game-title").textContent = currentPuzzle.title;
+
+      $("#status").textContent = "첫 번째 말씀 단어를 찾아보세요.";
+      $("#image-upload").value = "";
+
+      renderGrid();
+      renderWords();
+      renderHighlights();
+      loadPuzzleImage();
+    }
+
+    function goToSelection() {
+      cancelSelection();
+
+      // 진행 중인 이미지 로딩을 무효화합니다.
+      imageLoadVersion++;
+
+      if (completeDialog.open) {
+        completeDialog.close();
+      }
+
+      $("#game-screen").hidden = true;
+      $("#select-screen").hidden = false;
+
+      document
+        .querySelector(`[data-level="${currentLevel}"]`)
+        ?.focus();
+    }
+
+    // =================================================
+    // 4. 글자판과 단어 목록
+    // =================================================
+
+    function renderGrid() {
+      const rows = currentPuzzle.grid.length;
+      const cols = currentPuzzle.grid[0].length;
+
+      gridElement.replaceChildren();
+
+      gridElement.style.gridTemplateColumns =
+        `repeat(${cols}, 1fr)`;
+
+      gridElement.style.gridTemplateRows =
+        `repeat(${rows}, 1fr)`;
+
+      const size = rows === 10
+        ? "clamp(15px, 4.4vw, 28px)"
+        : rows === 6
+          ? "clamp(24px, 6.5vw, 40px)"
+          : "clamp(34px, 10vw, 64px)";
+
+      board.style.setProperty("--letter-size", size);
+      svg.setAttribute("viewBox", `0 0 ${cols} ${rows}`);
+
+      currentPuzzle.grid.forEach((row, rowIndex) => {
+        row.forEach((letter, colIndex) => {
+          const cell = document.createElement("div");
+
+          cell.className = "cell";
+          cell.textContent = letter;
+          cell.setAttribute(
+            "aria-label",
+            `${rowIndex + 1}행 ${colIndex + 1}열 ${letter}`
+          );
+
+          gridElement.appendChild(cell);
+        });
+      });
+    }
+
+    function renderWords() {
+      const list = $("#word-list");
+      list.replaceChildren();
+
+      currentPuzzle.words.forEach((word) => {
+        const found = foundWords.has(word);
+
+        const item = document.createElement("li");
+        item.className = `word-item${found ? " found" : ""}`;
+
+        const check = document.createElement("span");
+        check.className = "word-check";
+        check.textContent = found ? "✓" : "";
+        check.setAttribute("aria-hidden", "true");
+
+        const name = document.createElement("span");
+        name.className = "word-name";
+        name.textContent = word;
+
+        item.setAttribute(
+          "aria-label",
+          `${word}, ${found ? "찾음" : "아직 찾지 않음"}`
+        );
+
+        item.append(check, name);
+        list.appendChild(item);
+      });
+
+      const found = foundWords.size;
+      const total = currentPuzzle.words.length;
+
+      $("#counter").replaceChildren();
+
+      const count = document.createElement("strong");
+      count.textContent = found;
+
+      $("#counter").append(count, ` / ${total}`);
+
+      $("#progress-fill").style.width =
+        `${(found / total) * 100}%`;
+
+      $("#progress-track").setAttribute("aria-valuenow", found);
+      $("#progress-track").setAttribute("aria-valuemax", total);
+      $("#progress-track").setAttribute(
+        "aria-valuetext",
+        `${total}개 중 ${found}개 찾음`
+      );
+    }
+
+    // =================================================
+    // 5. 이미지 적용
+    //
+    // 전체 이미지 중 글자판 부분만 board 내부에 보이게 합니다.
+    // 이미지가 없으면 기본 HTML 글자판을 사용합니다.
+    // =================================================
+
+    function useTextBoard() {
+      board.classList.remove("image-mode");
+      board.style.aspectRatio = "1";
+      imageElement.hidden = true;
+    }
+
+    function loadPuzzleImage() {
+      const version = ++imageLoadVersion;
+
+      const puzzle = currentPuzzle;
+      const source = uploadedImages[currentLevel] || puzzle.image;
+
+      useTextBoard();
+      $("#image-note").textContent = "이미지를 확인하고 있어요.";
+
+      const loader = new Image();
+
+      loader.onload = () => {
+        if (version !== imageLoadVersion) return;
+
+        const { x, y, w, h } = puzzle.crop;
+
+        // 잘라낼 영역의 실제 가로세로 비율
+        board.style.aspectRatio =
+          `${loader.naturalWidth * w} / ${loader.naturalHeight * h}`;
+
+        imageElement.style.width = `${100 / w}%`;
+        imageElement.style.height = `${100 / h}%`;
+        imageElement.style.left = `${-(x / w) * 100}%`;
+        imageElement.style.top = `${-(y / h) * 100}%`;
+
+        imageElement.src = source;
+        imageElement.hidden = false;
+        board.classList.add("image-mode");
+
+        $("#image-note").textContent =
+          "원본 이미지의 글자판을 사용하고 있습니다.";
+      };
+
+      loader.onerror = () => {
+        if (version !== imageLoadVersion) return;
+
+        useTextBoard();
+
+        $("#image-note").textContent =
+          "현재는 기본 글자판으로 표시됩니다. 원본 이미지를 선택할 수 있어요.";
+      };
+
+      loader.src = source;
+    }
+
+    $("#image-upload").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+
+      if (!file || !currentLevel) return;
+
+      const allowedTypes = [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        $("#image-note").textContent =
+          "PNG, JPEG, WebP 이미지 파일을 선택해 주세요.";
+        return;
+      }
+
+      if (uploadedImages[currentLevel]) {
+        URL.revokeObjectURL(uploadedImages[currentLevel]);
+      }
+
+      uploadedImages[currentLevel] = URL.createObjectURL(file);
+      loadPuzzleImage();
+    });
+
+    // =================================================
+    // 6. 포인터 좌표 → 글자 좌표
+    // =================================================
+
+    function getCell(event) {
+      const rect = gridElement.getBoundingClientRect();
+
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+
+      if (
+        x < 0 ||
+        y < 0 ||
+        x >= rect.width ||
+        y >= rect.height
+      ) {
+        return null;
+      }
+
+      const rows = currentPuzzle.grid.length;
+      const cols = currentPuzzle.grid[0].length;
+
+      return {
+        row: Math.floor((y / rect.height) * rows),
+        col: Math.floor((x / rect.width) * cols),
+      };
+    }
+
+    function getStraightCells(start, end) {
+      const rowDiff = end.row - start.row;
+      const colDiff = end.col - start.col;
+
+      const straight =
+        rowDiff === 0 ||
+        colDiff === 0 ||
+        Math.abs(rowDiff) === Math.abs(colDiff);
+
+      if (!straight) return [];
+
+      const length = Math.max(
+        Math.abs(rowDiff),
+        Math.abs(colDiff)
+      );
+
+      const rowStep = Math.sign(rowDiff);
+      const colStep = Math.sign(colDiff);
+
+      return Array.from({ length: length + 1 }, (_, index) => ({
+        row: start.row + rowStep * index,
+        col: start.col + colStep * index,
+      }));
+    }
+
+    // =================================================
+    // 7. 형광펜
+    // =================================================
+
+    function makeHighlight(cells, color, preview = false) {
+      const first = cells[0];
+      const last = cells[cells.length - 1];
+
+      // 글자 하나만 선택했을 때는 작은 원으로 표시합니다.
+      if (cells.length === 1) {
+        const circle = document.createElementNS(SVG_NS, "circle");
+
+        circle.setAttribute("cx", first.col + 0.5);
+        circle.setAttribute("cy", first.row + 0.5);
+        circle.setAttribute("r", "0.34");
+        circle.setAttribute("fill", color);
+        circle.setAttribute("opacity", "0.43");
+
+        return circle;
+      }
+
+      const line = document.createElementNS(SVG_NS, "line");
+
+      line.setAttribute("x1", first.col + 0.5);
+      line.setAttribute("y1", first.row + 0.5);
+      line.setAttribute("x2", last.col + 0.5);
+      line.setAttribute("y2", last.row + 0.5);
+      line.setAttribute("stroke", color);
+
+      if (preview) {
+        line.classList.add("preview");
+      }
+
+      return line;
+    }
+
+    function renderHighlights() {
+      svg.replaceChildren();
+
+      confirmedLines.forEach(({ cells, color }) => {
+        svg.appendChild(makeHighlight(cells, color));
+      });
+
+      if (selectedCells.length) {
+        svg.appendChild(
+          makeHighlight(selectedCells, "#f3cc55", true)
+        );
+      }
+    }
+
+    // =================================================
+    // 8. 정답 판정
+    // =================================================
+
+    function checkAnswer() {
+      if (!selectedCells.length) {
+        $("#status").textContent =
+          "가로, 세로, 대각선으로 곧게 이어서 선택해 주세요.";
+        return false;
+      }
+
+      const text = selectedCells
+        .map(({ row, col }) => currentPuzzle.grid[row][col])
+        .join("");
+
+      const reversed = [...text].reverse().join("");
+
+      const answer = currentPuzzle.words.find(
+        (word) => word === text || word === reversed
+      );
+
+      if (!answer) {
+        $("#status").textContent =
+          "괜찮아요. 다른 곳에 숨은 단어를 찾아볼까요?";
+        return false;
+      }
+
+      if (foundWords.has(answer)) {
+        $("#status").textContent =
+          `“${answer}”는 이미 찾은 단어예요.`;
+        return false;
+      }
+
+      const color =
+        highlightColors[foundWords.size % highlightColors.length];
+
+      confirmedLines.push({
+        cells: selectedCells.map((cell) => ({ ...cell })),
+        color,
+      });
+
+      foundWords.add(answer);
+      renderWords();
+
+      const completed =
+        foundWords.size === currentPuzzle.words.length;
+
+      $("#status").textContent = completed
+        ? "✦ 모든 말씀 단어를 찾았어요. 정말 잘했어요!"
+        : `✦ “${answer}” 발견! 마음에 작은 빛이 하나 더 켜졌어요.`;
+
+      return completed;
+    }
+
+    // =================================================
+    // 9. 마우스 / 모바일 터치
+    // =================================================
+
+    function cancelSelection() {
+      const capturedId = pointerId;
+
+      pointerId = null;
+      startCell = null;
+      selectedCells = [];
+
+      if (
+        capturedId !== null &&
+        gridElement.hasPointerCapture(capturedId)
+      ) {
+        gridElement.releasePointerCapture(capturedId);
+      }
+
+      renderHighlights();
+    }
+
+    gridElement.addEventListener("pointerdown", (event) => {
+      if (
+        !currentPuzzle ||
+        !event.isPrimary ||
+        event.button !== 0 ||
+        pointerId !== null ||
+        foundWords.size === currentPuzzle.words.length
+      ) {
+        return;
+      }
+
+      const cell = getCell(event);
+      if (!cell) return;
+
+      event.preventDefault();
+
+      pointerId = event.pointerId;
+      startCell = cell;
+      selectedCells = [cell];
+
+      gridElement.setPointerCapture(pointerId);
+      renderHighlights();
+    });
+
+    gridElement.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== pointerId) return;
+
+      const end = getCell(event);
+
+      selectedCells = end
+        ? getStraightCells(startCell, end)
+        : [];
+
+      renderHighlights();
+    });
+
+    gridElement.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== pointerId) return;
+
+      const end = getCell(event);
+
+      selectedCells = end
+        ? getStraightCells(startCell, end)
+        : [];
+
+      const completed = checkAnswer();
+
+      cancelSelection();
+
+      if (completed) {
+        completeDialog.showModal();
+      }
+    });
+
+    gridElement.addEventListener("pointercancel", (event) => {
+      if (event.pointerId === pointerId) {
+        cancelSelection();
+      }
+    });
+
+    gridElement.addEventListener("lostpointercapture", (event) => {
+      if (event.pointerId === pointerId) {
+        cancelSelection();
+      }
+    });
+
+    // =================================================
+    // 10. 버튼 연결
+    // =================================================
+
+    document.querySelectorAll("[data-level]").forEach((button) => {
+      button.addEventListener("click", () => {
+        startGame(button.dataset.level);
+      });
+    });
+
+    $("#back-button").addEventListener("click", goToSelection);
+
+    $("#restart-button").addEventListener("click", () => {
+      startGame(currentLevel);
+    });
+
+    $("#view-result-button").addEventListener("click", () => {
+      completeDialog.close();
+    });
+
+    $("#next-button").addEventListener("click", goToSelection);
+
+    createSnow();
+  </script>
+</body>
+</html>
